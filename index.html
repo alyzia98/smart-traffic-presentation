@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ລະບົບໄຟຈະລາຈອນອັດສະລິຍະ</title>
+<style>body{margin:0;height:100vh;display:grid;place-items:center;background:#d6eef9;color:#14181b;font:24px "Noto Sans Lao","Lao UI",sans-serif;text-align:center}</style>
+</head>
+<body>
+<p id="m">ກຳລັງໂຫຼດສະໄລ້...</p>
+<script>
+// Opens the slides straight from the zip next to this page
+(async () => {
+  const m = document.getElementById('m');
+  try {
+    const r = await fetch('SmartTraffic_Present_22.zip');
+    if (!r.ok) throw new Error(r.status);
+    const total = +r.headers.get('content-length') || 0, parts = [];
+    let got = 0;
+    for (const rd = r.body.getReader(); ;) {
+      const { done, value } = await rd.read();
+      if (done) break;
+      parts.push(value); got += value.length;
+      if (total) m.textContent = 'ກຳລັງໂຫຼດສະໄລ້... ' + Math.min(100, Math.round(got / total * 100)) + '%';
+    }
+    const b = await new Blob(parts).arrayBuffer(), v = new DataView(b);
+    const size = v.getUint32(18, true), at = 30 + v.getUint16(26, true) + v.getUint16(28, true);
+    const s = new Blob([new Uint8Array(b, at, size)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    const html = await new Response(s).text();
+    document.open(); document.write(html); document.close();
+  } catch (e) {
+    m.textContent = 'ໂຫຼດບໍ່ໄດ້. ກະລຸນາລອງໃໝ່ ຫຼື ໃຊ້ Chrome ລຸ້ນໃໝ່.';
+    console.error(e);
+  }
+})();
+</script>
+</body>
+</html>
